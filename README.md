@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ViviGest - Frontend
 
-## Getting Started
+Bienvenido al repositorio frontend de **ViviGest**.
 
-First, run the development server:
+Este sistema tiene como objetivo optimizar la gestión de conjuntos residenciales, facilitando la administración de residentes, visitantes, pagos y otros procesos clave. ViviGest permite a los residentes realizar gestiones de manera autónoma, reduciendo la carga operativa del personal de seguridad y administración.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Entre sus principales funciones se encuentran:
+
+- Control de acceso de visitantes y personal autorizado.
+- Notificación y gestión de correspondencia.
+- Administración de pagos de cuotas de administración residencial.
+
+## 🛠 Tecnologías Principales
+
+- **Framework:** [Next.js](https://nextjs.org/) (App Router)
+- **Lenguaje:** [TypeScript](https://www.typescriptlang.org/)
+- **Estilos:** [Tailwind CSS](https://tailwindcss.com/)
+- **Gestor de Estado:** [Zustand](https://zustand-demo.pmnd.rs/) _(Planeado para futuras implementaciones)_
+- **Gestor de Paquetes:** [pnpm](https://pnpm.io/)
+
+## 🏗 Arquitectura y Estructura de Carpetas
+
+El proyecto sigue una arquitectura modular y separada por capas para garantizar escalabilidad y mantenimiento. A continuación, se detalla el propósito de cada directorio principal dentro de `src/`:
+
+```text
+src/
+├── api/          # Capa de acceso a datos. Contiene las funciones puras que usan `fetch` para conectarse con los endpoints del backend.
+├── app/          # Enrutador principal de Next.js (App Router).
+│   ├── (protected)/  # Grupo de rutas que requieren autenticación (ej. /dashboard). No altera la URL.
+│   ├── (public)/     # Grupo de rutas accesibles para cualquier usuario (ej. /login, /register).
+│   ├── layout.tsx    # Root layout de la aplicación.
+│   └── page.tsx      # Landing page o punto de entrada principal.
+├── components/   # Componentes de UI reutilizables (botones, modales, tarjetas). Construidos con Tailwind CSS. Abiertos a integración de librerías de UI en el futuro.
+├── services/     # Capa de lógica de negocio. Actúa como intermediario entre `api/` y `components/`. Implementa el Operation Pattern.
+├── store/        # Configuración del estado global de la aplicación (Zustand).
+├── types/        # Definiciones de tipos e interfaces globales de TypeScript.
+├── utilities/    # Funciones puras de ayuda (helpers), formateadores de fechas, validadores, etc.
+└── middleware.ts # Interceptor de Next.js usado principalmente para la protección de rutas y redirecciones basadas en la sesión del usuario.
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## ⚙️ Patrón de Diseño: Operation Pattern
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Para estandarizar la comunicación entre la capa de lógica de negocio (`services/`) y la interfaz de usuario (`components/`), implementamos el **Operation Pattern**. Todas las respuestas de los servicios deben retornar la siguiente estructura, lo que facilita el manejo de errores y estados de éxito en el frontend:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```typescript
+export interface OperationType<T> {
+    status: boolean;
+    message: string;
+    data: T;
+}
+```
 
-## Learn More
+- **`status`**: `true` si la operación fue exitosa, `false` si hubo un error.
+- **`message`**: Mensaje descriptivo del resultado (ideal para mostrar en notificaciones o _toasts_).
+- **`data`**: El payload o información resultante de la operación.
 
-To learn more about Next.js, take a look at the following resources:
+## 🚀 Inicio Rápido (Desarrollo)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Este proyecto utiliza `pnpm` como gestor de paquetes. Asegúrate de tenerlo instalado.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1.  Instala las dependencias:
 
-## Deploy on Vercel
+    ```bash
+    pnpm install
+    ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+2.  Inicia el servidor de desarrollo:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+    ```bash
+    pnpm dev
+    ```
+
+3.  Abre [http://localhost:3000](https://www.google.com/search?q=http://localhost:3000) en tu navegador para ver la aplicación.
